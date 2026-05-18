@@ -122,3 +122,63 @@ Profa. Dra. Gabriela Oliveira Biondi — FEI
 
 
 https://youtu.be/1esYiO38g2U
+
+
+
+
+
+## SQL 
+
+
+CREATE TABLE usuario (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    senha VARCHAR(100) NOT NULL,
+    is_admin BOOLEAN DEFAULT FALSE
+);
+
+CREATE TABLE video (
+    id SERIAL PRIMARY KEY,
+    titulo VARCHAR(200) NOT NULL,
+    descricao TEXT,
+    ano INTEGER,
+    genero VARCHAR(50),
+    tipo VARCHAR(10) NOT NULL CHECK (tipo IN ('filme', 'serie')),
+    duracao_minutos INTEGER,
+    num_temporadas INTEGER,
+    num_episodios INTEGER,
+    total_curtidas INTEGER DEFAULT 0
+);
+
+CREATE TABLE curtida (
+    id SERIAL PRIMARY KEY,
+    usuario_id INTEGER REFERENCES usuario(id) ON DELETE CASCADE,
+    video_id INTEGER REFERENCES video(id) ON DELETE CASCADE,
+    UNIQUE(usuario_id, video_id)
+);
+
+CREATE TABLE lista_reproducao (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    usuario_id INTEGER REFERENCES usuario(id) ON DELETE CASCADE
+);
+
+CREATE TABLE lista_video (
+    lista_id INTEGER REFERENCES lista_reproducao(id) ON DELETE CASCADE,
+    video_id INTEGER REFERENCES video(id) ON DELETE CASCADE,
+    PRIMARY KEY (lista_id, video_id)
+);
+
+INSERT INTO usuario (nome, email, senha, is_admin)
+VALUES ('Administrador', 'admin@feitv.com', 'admin123', TRUE);
+
+INSERT INTO video (titulo, descricao, ano, genero, tipo, duracao_minutos, total_curtidas) VALUES
+('Inception', 'Um ladrão que rouba segredos corporativos através de sonhos.', 2010, 'Ficção Científica', 'filme', 148, 0),
+('Interstellar', 'Uma equipe viaja através de um buraco de minhoca no espaço.', 2014, 'Ficção Científica', 'filme', 169, 0),
+('O Poderoso Chefão', 'A saga da família Corleone, máfia americana.', 1972, 'Drama', 'filme', 175, 0);
+
+INSERT INTO video (titulo, descricao, ano, genero, tipo, num_temporadas, num_episodios, total_curtidas) VALUES
+('Breaking Bad', 'Professor de química se torna fabricante de metanfetamina.', 2008, 'Drama', 'serie', 5, 62, 0),
+('Stranger Things', 'Garoto desaparece e cidade descobre experimentos secretos.', 2016, 'Ficção Científica', 'serie', 4, 34, 0),
+('The Office', 'Mockumentary sobre funcionários de escritório.', 2005, 'Comédia', 'serie', 9, 201, 0);
